@@ -116,16 +116,18 @@ const targets: [
   ],
 ];
 
-export const livekitConfigs: InstrumentationConfig[] = targets.map(
-  ([channel, file, functionQuery]) => ({
-    channelName: livekitChannels[channel].channelName,
-    module: {
-      name: "@livekit/agents",
-      versionRange,
-      filePath: `dist/${file}.js`,
-    },
-    functionQuery,
-  }),
+export const livekitConfigs: InstrumentationConfig[] = targets.flatMap(
+  ([channel, file, functionQuery]) =>
+    // `.js` is the ESM build and `.cjs` is the CommonJS build.
+    ["js", "cjs"].map((extension) => ({
+      channelName: livekitChannels[channel].channelName,
+      module: {
+        name: "@livekit/agents",
+        versionRange,
+        filePath: `dist/${file}.${extension}`,
+      },
+      functionQuery,
+    })),
 );
 
 // Observe the public client injection boundary even when OpenAI tracing is off.

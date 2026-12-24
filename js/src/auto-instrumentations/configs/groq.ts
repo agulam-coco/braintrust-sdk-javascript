@@ -1,7 +1,8 @@
 import type { InstrumentationConfig } from "../orchestrion-js";
+import { withCommonJsBuilds } from "./commonjs-builds";
 import { groqChannels } from "../../instrumentation/providers/groq-interceptors";
 
-export const groqConfigs: InstrumentationConfig[] = [
+const esmGroqConfigs: InstrumentationConfig[] = [
   {
     channelName: groqChannels.chatCompletionsCreate.channelName,
     module: {
@@ -63,3 +64,7 @@ export const groqConfigs: InstrumentationConfig[] = [
     },
   },
 ];
+
+export const groqConfigs = withCommonJsBuilds(esmGroqConfigs, (filePath) =>
+  filePath.replace(/\.mjs$/, ".js"),
+);

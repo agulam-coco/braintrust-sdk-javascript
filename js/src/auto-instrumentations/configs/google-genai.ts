@@ -1,4 +1,5 @@
 import type { InstrumentationConfig } from "../orchestrion-js";
+import { withCommonJsBuilds } from "./commonjs-builds";
 import { googleGenAIChannels } from "../../instrumentation/providers/google-genai-interceptors";
 
 /**
@@ -12,7 +13,7 @@ import { googleGenAIChannels } from "../../instrumentation/providers/google-gena
  * will prepend "orchestrion:google-genai:" to these names, resulting in final channel names like:
  * "orchestrion:google-genai:models.generateContent"
  */
-export const googleGenAIConfigs: InstrumentationConfig[] = [
+const esmGoogleGenAIConfigs: InstrumentationConfig[] = [
   ...["dist/node/index.mjs", "dist/node/index.cjs", "dist/web/index.mjs"].map(
     (filePath): InstrumentationConfig => ({
       channelName: googleGenAIChannels.decisionsCreate.channelName,
@@ -195,3 +196,9 @@ export const googleGenAIConfigs: InstrumentationConfig[] = [
     },
   },
 ];
+
+export const googleGenAIConfigs = withCommonJsBuilds(
+  esmGoogleGenAIConfigs,
+  (filePath) =>
+    filePath.replace(/^dist\/node\/index\.mjs$/, "dist/node/index.cjs"),
+);

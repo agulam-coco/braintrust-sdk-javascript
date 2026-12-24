@@ -1,12 +1,19 @@
 import "./configure.mjs";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import { initLogger, setFetch, wrapLiveKit, wrapOpenAI } from "braintrust";
 import { scopedName } from "../../helpers/provider-runtime.mjs";
 import { AudioFrame, dispose } from "@livekit/rtc-node";
-const livekit = await import("@livekit/agents");
+// LIVEKIT_REQUIRE=1 loads the CommonJS builds, as a CommonJS application would.
+const require = createRequire(import.meta.url);
+const load =
+  process.env.LIVEKIT_REQUIRE === "1"
+    ? async (name) => require(name)
+    : (name) => import(name);
+const livekit = await load("@livekit/agents");
 const { voice, llm, telemetry, initializeLogger } =
   process.env.LIVEKIT_WRAP === "1" ? wrapLiveKit(livekit) : livekit;
 initializeLogger({ pretty: false, level: "silent" });
@@ -157,12 +164,12 @@ const discreteStt = process.env.LIVEKIT_DISCRETE_STT === "1";
 const streamingStt = process.env.LIVEKIT_STREAMING_STT === "1" || diarized;
 let ws;
 if (providerMode) {
-  const module = await import("@livekit/agents-plugin-openai");
+  const module = await load("@livekit/agents-plugin-openai");
   const { LLM, TTS } =
     process.env.LIVEKIT_WRAP === "1" ? wrapLiveKit(module) : module;
   const { directClient } = await import("./direct-client.mjs");
   const direct = directClient();
-  const { default: OpenAI } = await import("openai");
+  const { OpenAI } = await load("openai");
   const client =
     process.env.LIVEKIT_WRAP_PROVIDER === "1"
       ? wrapOpenAI(
@@ -187,10 +194,10 @@ if (providerMode) {
   });
 }
 if (discreteStt) {
-  const module = await import("@livekit/agents-plugin-openai");
+  const module = await load("@livekit/agents-plugin-openai");
   const { STT } =
     process.env.LIVEKIT_WRAP === "1" ? wrapLiveKit(module) : module;
-  const { default: OpenAI } = await import("openai");
+  const { OpenAI } = await load("openai");
   const client =
     process.env.LIVEKIT_WRAP_PROVIDER === "1"
       ? wrapOpenAI(

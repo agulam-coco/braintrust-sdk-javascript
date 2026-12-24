@@ -756,6 +756,23 @@ for (const variant of variants) {
       });
     }, 120000);
 
+  // `require()` loads the `.cjs` builds. The same conversation must produce the
+  // same trace as `import`, so this shares the discrete cassette and snapshot.
+  test(`${variant} auto require() SDK client discrete recognition`, async ({
+    expect,
+  }) => {
+    await withScenarioHarness(async (harness) => {
+      await harness.runNodeScenarioDir(
+        scenarioOptions(variant, {
+          cassette: "discrete",
+          env: { LIVEKIT_DISCRETE_STT: "1", LIVEKIT_REQUIRE: "1" },
+        }),
+      );
+      const events = assertAudioTrace(harness.events());
+      await snapshotTrace(expect, events, `${variant}-discrete`);
+    });
+  }, 120000);
+
   for (const providerDisabled of [false, true])
     for (const direct of [false, true])
       for (const mode of ["auto", "wrapped"] as const)

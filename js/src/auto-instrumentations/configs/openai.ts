@@ -1,4 +1,5 @@
 import type { InstrumentationConfig } from "../orchestrion-js";
+import { withCommonJsBuilds } from "./commonjs-builds";
 import { openAIChannels } from "../../instrumentation/providers/openai-interceptors";
 
 /**
@@ -12,7 +13,7 @@ import { openAIChannels } from "../../instrumentation/providers/openai-intercept
  * will prepend "orchestrion:" + module.name + ":" to these names, resulting in final channel names like:
  * "orchestrion:openai:chat.completions.create"
  */
-export const openaiConfigs: InstrumentationConfig[] = [
+const esmOpenaiConfigs: InstrumentationConfig[] = [
   ...["resources/decisions.mjs", "resources/decisions.js"].map(
     (filePath): InstrumentationConfig => ({
       channelName: openAIChannels.decisionsCreate.channelName,
@@ -268,3 +269,7 @@ export const openaiConfigs: InstrumentationConfig[] = [
     },
   },
 ];
+
+export const openaiConfigs = withCommonJsBuilds(esmOpenaiConfigs, (filePath) =>
+  filePath.replace(/\.mjs$/, ".js"),
+);

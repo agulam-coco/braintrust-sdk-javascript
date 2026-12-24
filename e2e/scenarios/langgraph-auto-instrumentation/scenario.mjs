@@ -1,14 +1,19 @@
+import { createRequire } from "node:module";
 const langchainCorePackageName =
   process.env.LANGCHAIN_CORE_PACKAGE_NAME ?? "langchain-core-v1-latest";
 const langgraphPackageName =
   process.env.LANGGRAPH_PACKAGE_NAME ?? "langchain-langgraph-v1-latest";
 const langchainOpenAIPackageName =
   process.env.LANGCHAIN_OPENAI_PACKAGE_NAME ?? "langchain-openai-v1-latest";
-const { HumanMessage } = await import(`${langchainCorePackageName}/messages`);
-const { Annotation, END, START, StateGraph } = await import(
-  langgraphPackageName
-);
-const { ChatOpenAI } = await import(langchainOpenAIPackageName);
+// LANGCHAIN_REQUIRE=1 loads the CommonJS builds, as a CommonJS application would.
+const require = createRequire(import.meta.url);
+const load =
+  process.env.LANGCHAIN_REQUIRE === "1"
+    ? async (name) => require(name)
+    : (name) => import(name);
+const { HumanMessage } = await load(`${langchainCorePackageName}/messages`);
+const { Annotation, END, START, StateGraph } = await load(langgraphPackageName);
+const { ChatOpenAI } = await load(langchainOpenAIPackageName);
 import { runMain, runTracedScenario } from "../../helpers/provider-runtime.mjs";
 import { ROOT_NAME, SCENARIO_NAME } from "./constants.mjs";
 

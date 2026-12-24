@@ -161,6 +161,37 @@ describe.concurrent("variants", () => {
         timeoutMs: 300_000,
         version: scenario.version,
       });
+
+      defineOpenAIInstrumentationAssertions({
+        name: "auto-hook require() instrumentation",
+        runScenario: async ({ runNodeScenarioDir }) => {
+          await runNodeScenarioDir({
+            entry: "scenario.cjs-client.mjs",
+            env: {
+              BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS: "true",
+              BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS: "true",
+              BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS: "true",
+              OPENAI_PACKAGE_NAME: scenario.dependencyName,
+            },
+            nodeArgs: [
+              "--import",
+              "./configure.mjs",
+              "--import",
+              "braintrust/hook.mjs",
+            ],
+            runContext: {
+              variantKey: scenario.snapshotName,
+              originalScenarioDir,
+            },
+            scenarioDir,
+            timeoutMs: TIMEOUT_MS,
+          });
+        },
+        snapshotName: `${scenario.snapshotName}-auto-hook`,
+        testFileUrl: import.meta.url,
+        timeoutMs: 300_000,
+        version: scenario.version,
+      });
     });
   }
 });

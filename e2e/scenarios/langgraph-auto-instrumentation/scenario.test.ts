@@ -42,54 +42,57 @@ const scenarios = await Promise.all(
 );
 
 for (const scenario of scenarios) {
-  test(
-    `langgraph auto-instrumentation captures spans via the braintrust hook (${scenario.version})`,
-    {
-      timeout: TIMEOUT_MS,
-    },
-    async () => {
-      await withScenarioHarness(
-        async ({ events, payloads, runNodeScenarioDir }) => {
-          await runNodeScenarioDir({
-            entry: "scenario.mjs",
-            env: {
-              LANGCHAIN_CORE_PACKAGE_NAME: scenario.coreDependencyName,
-              LANGCHAIN_OPENAI_PACKAGE_NAME: scenario.openAIDependencyName,
-              LANGGRAPH_PACKAGE_NAME: scenario.langgraphDependencyName,
-            },
-            nodeArgs: ["--import", "braintrust/hook.mjs"],
-            runContext: {
-              variantKey: scenario.variantKey,
-              originalScenarioDir,
-            },
-            scenarioDir,
-            timeoutMs: TIMEOUT_MS,
-          });
+  for (const load of ["import", "require"]) {
+    test(
+      `langgraph auto-instrumentation captures spans via the braintrust hook with ${load}() (${scenario.version})`,
+      {
+        timeout: TIMEOUT_MS,
+      },
+      async () => {
+        await withScenarioHarness(
+          async ({ events, payloads, runNodeScenarioDir }) => {
+            await runNodeScenarioDir({
+              entry: "scenario.mjs",
+              env: {
+                LANGCHAIN_CORE_PACKAGE_NAME: scenario.coreDependencyName,
+                LANGCHAIN_OPENAI_PACKAGE_NAME: scenario.openAIDependencyName,
+                LANGGRAPH_PACKAGE_NAME: scenario.langgraphDependencyName,
+                LANGCHAIN_REQUIRE: load === "require" ? "1" : "0",
+              },
+              nodeArgs: ["--import", "braintrust/hook.mjs"],
+              runContext: {
+                variantKey: scenario.variantKey,
+                originalScenarioDir,
+              },
+              scenarioDir,
+              timeoutMs: TIMEOUT_MS,
+            });
 
-          const summaries = assertLangGraphAutoInstrumentation({
-            capturedEvents: events(),
-            payloads: payloads(),
-          });
+            const summaries = assertLangGraphAutoInstrumentation({
+              capturedEvents: events(),
+              payloads: payloads(),
+            });
 
-          await matchSpanTreeSnapshot(
-            summaries.spanTree,
-            resolveFileSnapshotPath(
-              import.meta.url,
-              `${scenario.variantKey}.span-tree.json`,
-            ),
-          );
-          await expect(
-            formatJsonFileSnapshot(summaries.payloadSummary),
-          ).toMatchFileSnapshot(
-            resolveFileSnapshotPath(
-              import.meta.url,
-              `${scenario.variantKey}.log-payloads.json`,
-            ),
-          );
-        },
-      );
-    },
-  );
+            await matchSpanTreeSnapshot(
+              summaries.spanTree,
+              resolveFileSnapshotPath(
+                import.meta.url,
+                `${scenario.variantKey}.span-tree.json`,
+              ),
+            );
+            await expect(
+              formatJsonFileSnapshot(summaries.payloadSummary),
+            ).toMatchFileSnapshot(
+              resolveFileSnapshotPath(
+                import.meta.url,
+                `${scenario.variantKey}.log-payloads.json`,
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 }
 
 for (const scenario of scenarios) {

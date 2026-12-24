@@ -96,6 +96,29 @@ describe.concurrent("variants", () => {
           testFileUrl: import.meta.url,
           timeoutMs: TIMEOUT_MS,
         });
+
+        defineGoogleGenAIInstrumentationAssertions({
+          name: "auto-hook require() instrumentation",
+          runScenario: async ({ runNodeScenarioDir }) => {
+            await runNodeScenarioDir({
+              entry: "scenario.cjs-client.mjs",
+              env: {
+                GOOGLE_GENAI_PACKAGE_NAME: scenario.dependencyName,
+                BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS: "true",
+              },
+              nodeArgs: ["--import", "braintrust/hook.mjs"],
+              runContext: {
+                variantKey: scenario.snapshotName,
+                originalScenarioDir,
+              },
+              scenarioDir,
+              timeoutMs: TIMEOUT_MS,
+            });
+          },
+          snapshotName: `${scenario.snapshotName}-auto-hook`,
+          testFileUrl: import.meta.url,
+          timeoutMs: TIMEOUT_MS,
+        });
       },
     );
   }

@@ -85,6 +85,30 @@ describe.concurrent("variants", () => {
         testFileUrl: import.meta.url,
         timeoutMs: GROQ_SCENARIO_TIMEOUT_MS,
       });
+
+      defineGroqInstrumentationAssertions({
+        name: "auto-hook require() instrumentation",
+        runScenario: async ({ runNodeScenarioDir }) => {
+          await runNodeScenarioDir({
+            entry: "scenario.cjs-client.mjs",
+            env: {
+              BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS: "true",
+              GROQ_AUDIO_FILE: audioFile,
+              GROQ_PACKAGE_NAME: scenario.dependencyName,
+            },
+            nodeArgs: ["--import", "braintrust/hook.mjs"],
+            runContext: {
+              variantKey: `${scenario.snapshotName}-auto`,
+              originalScenarioDir,
+            },
+            scenarioDir,
+            timeoutMs: GROQ_SCENARIO_TIMEOUT_MS,
+          });
+        },
+        snapshotName: `${scenario.snapshotName}-auto`,
+        testFileUrl: import.meta.url,
+        timeoutMs: GROQ_SCENARIO_TIMEOUT_MS,
+      });
     });
   }
 });
